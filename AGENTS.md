@@ -119,3 +119,16 @@ See `DEVELOPMENT.md` for the current command surface and packaging/release check
 - ASCII fast path could skip some CJK, bidi, and emoji overhead.
 - Benchmark methodology still needs review.
 - Additional CSS configs are still untested: `break-all`, `strict`, `loose`, `anywhere`.
+
+## Cursor Cloud specific instructions
+
+Bun is the sole runtime and package manager. After `bun install`, all core dev commands work:
+
+- **Lint**: `bun run check` (runs `tsc` then `oxlint --type-aware src`)
+- **Test**: `bun test` (84 invariant tests in `src/layout.test.ts`, uses a deterministic fake canvas — no browser needed)
+- **Build**: `bun run build:package` (emits `dist/` via `tsc -p tsconfig.build.json`)
+- **Dev server**: `bun start` (serves on `http://localhost:3000`; pages are at routes like `/demos/index`, `/accuracy`, `/benchmark`, `/corpus` — no `pages/` prefix, no `.html` suffix)
+
+Browser automation checks (`accuracy-check`, `benchmark-check`, `corpus-sweep`, etc.) require Chrome/Chromium. These are optional for most development work; `bun test` and `bun run check` cover the core invariant suite without a browser.
+
+The `start` script auto-kills any existing process on port 3000 before binding. On the Cloud VM the dev server binds to `0.0.0.0:3000` by default.
